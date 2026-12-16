@@ -37,7 +37,7 @@ workflow {
     if (!params.samplesheet) { helpMessage(); error "Please provide --samplesheet" }
 
     def sheet = file(params.samplesheet, checkIfExists: true)
-    reads_ch = Channel
+    reads_ch = channel
         .fromPath(sheet)
         .splitCsv(header: true)
         .map { row ->
@@ -55,10 +55,4 @@ workflow {
         FASTQC(reads_ch)
         MULTIQC(FASTQC.out.zip.collect())
     }
-}
-
-workflow.onComplete {
-    log.info(workflow.success
-        ? "Done! Results in: ${params.outdir}"
-        : "Pipeline failed: ${workflow.errorMessage}")
 }
